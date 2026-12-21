@@ -1,0 +1,649 @@
+{
+    "RP_ID": "webauthn.test",
+    "ORIGIN": "https://webauthn.test",
+    "USER_ID": "42",
+    "ES256": {
+        "algorithm": "ES256",
+        "algorithmId": -7,
+        "registration": {
+            "options": {
+                "challenge": "wL0PMYJpu0e5XMGk0QhE6oOlgbLL6r-59eEtgAE-ZVc",
+                "rp": {
+                    "name": "Webauthn reference",
+                    "id": "webauthn.test"
+                },
+                "user": {
+                    "id": "NDI",
+                    "name": "reference@webauthn.test",
+                    "displayName": "reference"
+                },
+                "pubKeyCredParams": [
+                    {
+                        "alg": -7,
+                        "type": "public-key"
+                    }
+                ],
+                "timeout": 60000,
+                "attestation": "none",
+                "excludeCredentials": [],
+                "authenticatorSelection": {
+                    "residentKey": "required",
+                    "userVerification": "required",
+                    "requireResidentKey": true
+                },
+                "extensions": {
+                    "credProps": true
+                },
+                "hints": []
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": {
+                    "credProps": {
+                        "rk": true
+                    }
+                },
+                "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                "rawId": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                "response": {
+                    "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViksGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIM4pCjAq7SRWUnZtnvivcdTMpP2D5rUfs16o9w7NCazcpQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIM4pCjAq7SRWUnZtnvivcdTMpP2D5rUfs16o9w7NCazcpQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoid0wwUE1ZSnB1MGU1WE1HazBRaEU2b09sZ2JMTDZyLTU5ZUV0Z0FFLVpWYyIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                    "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2gRaqPBTgybqrji6TF9MsQ4_pT82yi2J9ELhVtnC2FluD86A_33xYfRMhLRwd78-JLcXX3DF4V-Bjn5ra2-HaA",
+                    "publicKeyAlgorithm": -7,
+                    "transports": [
+                        "internal"
+                    ]
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "credential": {
+                "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                "publicKey": "pQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                "counter": 1,
+                "transports": [
+                    "internal"
+                ],
+                "aaguid": "01020304-0506-0708-0102-030405060708",
+                "fmt": "none",
+                "credentialType": "public-key",
+                "userVerified": true
+            },
+            "refusals": {
+                "otherChallenge": "Unexpected registration response challenge \"wL0PMYJpu0e5XMGk0QhE6oOlgbLL6r-59eEtgAE-ZVc\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "otherRpId": "Unexpected RP ID hash"
+            }
+        },
+        "authentication": {
+            "options": {
+                "rpId": "webauthn.test",
+                "challenge": "auuPFIVDKsqKi8iqLrQalcs5WL4bLE5vMOnTzRun7M8",
+                "allowCredentials": null,
+                "timeout": 60000,
+                "userVerification": "required",
+                "extensions": null
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": [],
+                "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                "rawId": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                "response": {
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiYXV1UEZJVkRLc3FLaThpcUxyUWFsY3M1V0w0YkxFNXZNT25UelJ1bjdNOCIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                    "signature": "MEQCIHYq-Kn09XM1igbR9s9OcUlkaR0HrySeDf8SzsTaW3wjAiBGC-Kkm2DrGr3qT-6tRMZ93FRo8UkKBnctYd2AUnZOjw",
+                    "userHandle": "NDI"
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "newCounter": 2,
+            "userVerified": true,
+            "refusals": {
+                "otherChallenge": "Unexpected authentication response challenge \"auuPFIVDKsqKi8iqLrQalcs5WL4bLE5vMOnTzRun7M8\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "alteredSignature": "verified: false",
+                "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+            }
+        }
+    },
+    "RS256": {
+        "algorithm": "RS256",
+        "algorithmId": -257,
+        "registration": {
+            "options": {
+                "challenge": "hNMjpdzMDiGee_kECiZ17PSulGwEOHs8CCPf14ERfss",
+                "rp": {
+                    "name": "Webauthn reference",
+                    "id": "webauthn.test"
+                },
+                "user": {
+                    "id": "NDI",
+                    "name": "reference@webauthn.test",
+                    "displayName": "reference"
+                },
+                "pubKeyCredParams": [
+                    {
+                        "alg": -257,
+                        "type": "public-key"
+                    }
+                ],
+                "timeout": 60000,
+                "attestation": "none",
+                "excludeCredentials": [],
+                "authenticatorSelection": {
+                    "residentKey": "required",
+                    "userVerification": "required",
+                    "requireResidentKey": true
+                },
+                "extensions": {
+                    "credProps": true
+                },
+                "hints": []
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": {
+                    "credProps": {
+                        "rk": true
+                    }
+                },
+                "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                "rawId": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                "response": {
+                    "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVkBZ7BlMFfZCRR18ewPITvfjo15YaCrL3Q_-nxewj9ZBoFYRQAAAAEBAgMEBQYHCAECAwQFBgcIACAxY2PbX2n0IQcf2pV5teLqxGZPb__MY1jOkVl1ld_3zKQBAwM5AQAgWQEA8uGISRQGH6vjnnyFkxmaT08S57SZBABOMEtSiYAr-uTP6PHqj5vc4TWVUOFLLirBM4UB9jTWaGrlo-Nw7Xjq-9XD8e9Regx5SpNX0sxy3BdYOd09n9ZDya4sswijKchQKBrrLkOi2QQ9Y7DXRQPIjLPXQ3aLVU3zjfvjK_8BnLj7BQU4YKu_XPBStCmWlNfu2BJ_BgqZYaslzSKRooqOCkHfQ2Ck9a0FGBAAJnjM3lSbexpBUbhxfn8qw8y32C3pFZAJfSaGBJIhxM5MiG6dHL_LNfWRpDim5FlAmFuW0hQKNikB1IC_scdGiKShXufxlIru8SaMnpQrxg5TDhyaxSFDAQAB",
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIDFjY9tfafQhBx_alXm14urEZk9v_8xjWM6RWXWV3_fMpAEDAzkBACBZAQDy4YhJFAYfq-OefIWTGZpPTxLntJkEAE4wS1KJgCv65M_o8eqPm9zhNZVQ4UsuKsEzhQH2NNZoauWj43DteOr71cPx71F6DHlKk1fSzHLcF1g53T2f1kPJriyzCKMpyFAoGusuQ6LZBD1jsNdFA8iMs9dDdotVTfON--Mr_wGcuPsFBThgq79c8FK0KZaU1-7YEn8GCplhqyXNIpGiio4KQd9DYKT1rQUYEAAmeMzeVJt7GkFRuHF-fyrDzLfYLekVkAl9JoYEkiHEzkyIbp0cv8s19ZGkOKbkWUCYW5bSFAo2KQHUgL-xx0aIpKFe5_GUiu7xJoyelCvGDlMOHJrFIUMBAAE",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiaE5NanBkek1EaUdlZV9rRUNpWjE3UFN1bEd3RU9IczhDQ1BmMTRFUmZzcyIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZS4gU2VlIGh0dHBzOi8vZ29vLmdsL3lhYlBleCJ9",
+                    "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8uGISRQGH6vjnnyFkxmaT08S57SZBABOMEtSiYAr-uTP6PHqj5vc4TWVUOFLLirBM4UB9jTWaGrlo-Nw7Xjq-9XD8e9Regx5SpNX0sxy3BdYOd09n9ZDya4sswijKchQKBrrLkOi2QQ9Y7DXRQPIjLPXQ3aLVU3zjfvjK_8BnLj7BQU4YKu_XPBStCmWlNfu2BJ_BgqZYaslzSKRooqOCkHfQ2Ck9a0FGBAAJnjM3lSbexpBUbhxfn8qw8y32C3pFZAJfSaGBJIhxM5MiG6dHL_LNfWRpDim5FlAmFuW0hQKNikB1IC_scdGiKShXufxlIru8SaMnpQrxg5TDhyaxQIDAQAB",
+                    "publicKeyAlgorithm": -257,
+                    "transports": [
+                        "internal"
+                    ]
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "credential": {
+                "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                "publicKey": "pAEDAzkBACBZAQDy4YhJFAYfq-OefIWTGZpPTxLntJkEAE4wS1KJgCv65M_o8eqPm9zhNZVQ4UsuKsEzhQH2NNZoauWj43DteOr71cPx71F6DHlKk1fSzHLcF1g53T2f1kPJriyzCKMpyFAoGusuQ6LZBD1jsNdFA8iMs9dDdotVTfON--Mr_wGcuPsFBThgq79c8FK0KZaU1-7YEn8GCplhqyXNIpGiio4KQd9DYKT1rQUYEAAmeMzeVJt7GkFRuHF-fyrDzLfYLekVkAl9JoYEkiHEzkyIbp0cv8s19ZGkOKbkWUCYW5bSFAo2KQHUgL-xx0aIpKFe5_GUiu7xJoyelCvGDlMOHJrFIUMBAAE",
+                "counter": 1,
+                "transports": [
+                    "internal"
+                ],
+                "aaguid": "01020304-0506-0708-0102-030405060708",
+                "fmt": "none",
+                "credentialType": "public-key",
+                "userVerified": true
+            },
+            "refusals": {
+                "otherChallenge": "Unexpected registration response challenge \"hNMjpdzMDiGee_kECiZ17PSulGwEOHs8CCPf14ERfss\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "otherRpId": "Unexpected RP ID hash"
+            }
+        },
+        "authentication": {
+            "options": {
+                "rpId": "webauthn.test",
+                "challenge": "jcuCdvnmbJBIvMiIbrxX4iudVjJfYIvrfx1sH1qKmdA",
+                "allowCredentials": null,
+                "timeout": 60000,
+                "userVerification": "required",
+                "extensions": null
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": [],
+                "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                "rawId": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                "response": {
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiamN1Q2R2bm1iSkJJdk1pSWJyeFg0aXVkVmpKZllJdnJmeDFzSDFxS21kQSIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                    "signature": "pup8puCGjlTArJOCQ8Dm6TnpRo1cM-Clco3QWq4HVcTmBLolkgeNNFCm2-Kjlr-CgcVyjo4z2UQjZWdKKocJd7AIYc2wf8JO474dbIte-3Aef5rcbwkOUa8LFf3CpepxBVjFVY3g_Ao8LVU-kTUrfa5fCcK2ayYLNGBQ_m6gzE6HA1WM2al6wmxWGiOU5EZFzh6r-kjstlrbLKYMvGHodfWiIYxRA1jswEKyR9Epow_vua8bqL3-WqY-Yw5T_eRPSPVuNaJH_yp86JQmWYcOfzRPLiDkK8bspZBwDKYPyLo_K2lb6JjnU6danf2RUxbZmlQVRYgpOx3X-7OccG4zeA",
+                    "userHandle": "NDI"
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "newCounter": 2,
+            "userVerified": true,
+            "refusals": {
+                "otherChallenge": "Unexpected authentication response challenge \"jcuCdvnmbJBIvMiIbrxX4iudVjJfYIvrfx1sH1qKmdA\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "alteredSignature": "verified: false",
+                "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+            }
+        }
+    },
+    "EDDSA": {
+        "algorithm": "EdDSA",
+        "algorithmId": -8,
+        "registration": {
+            "options": {
+                "challenge": "PMj76H3Y0Jnfgaz77rfwTz9K_DU9EbiJayNhirJc39U",
+                "rp": {
+                    "name": "Webauthn reference",
+                    "id": "webauthn.test"
+                },
+                "user": {
+                    "id": "NDI",
+                    "name": "reference@webauthn.test",
+                    "displayName": "reference"
+                },
+                "pubKeyCredParams": [
+                    {
+                        "alg": -8,
+                        "type": "public-key"
+                    }
+                ],
+                "timeout": 60000,
+                "attestation": "none",
+                "excludeCredentials": [],
+                "authenticatorSelection": {
+                    "residentKey": "required",
+                    "userVerification": "required",
+                    "requireResidentKey": true
+                },
+                "extensions": {
+                    "credProps": true
+                },
+                "hints": []
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": {
+                    "credProps": {
+                        "rk": true
+                    }
+                },
+                "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                "rawId": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                "response": {
+                    "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViBsGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIHAVnPn9yNM-xEvDjeFL0Hnjwg5P9S0O8PKdFlk-Ff6rpAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIHAVnPn9yNM-xEvDjeFL0Hnjwg5P9S0O8PKdFlk-Ff6rpAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiUE1qNzZIM1kwSm5mZ2F6NzdyZndUejlLX0RVOUViaUpheU5oaXJKYzM5VSIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZS4gU2VlIGh0dHBzOi8vZ29vLmdsL3lhYlBleCJ9",
+                    "publicKey": "MCowBQYDK2VwAyEAPnZwr4uQ42r6pT_1OIaI3VOvrdIZNo820N5DLfAZLbA",
+                    "publicKeyAlgorithm": -8,
+                    "transports": [
+                        "internal"
+                    ]
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "credential": {
+                "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                "publicKey": "pAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                "counter": 1,
+                "transports": [
+                    "internal"
+                ],
+                "aaguid": "01020304-0506-0708-0102-030405060708",
+                "fmt": "none",
+                "credentialType": "public-key",
+                "userVerified": true
+            },
+            "refusals": {
+                "otherChallenge": "Unexpected registration response challenge \"PMj76H3Y0Jnfgaz77rfwTz9K_DU9EbiJayNhirJc39U\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "otherRpId": "Unexpected RP ID hash"
+            }
+        },
+        "authentication": {
+            "options": {
+                "rpId": "webauthn.test",
+                "challenge": "XewTGR630Wge-cdwcK-bgbWhYb79ylIlmCykNjU_tH8",
+                "allowCredentials": null,
+                "timeout": 60000,
+                "userVerification": "required",
+                "extensions": null
+            },
+            "response": {
+                "authenticatorAttachment": "platform",
+                "clientExtensionResults": [],
+                "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                "rawId": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                "response": {
+                    "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                    "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiWGV3VEdSNjMwV2dlLWNkd2NLLWJnYldoWWI3OXlsSWxtQ3lrTmpVX3RIOCIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                    "signature": "Kh9l4aMufmTwmFb0-qi3L534hffBTz5-3C-6c2qf4BeuY8hivmfBXRzKNs1Rz69bzEIyf4uP_s3yzEQTYbyqAA",
+                    "userHandle": "NDI"
+                },
+                "type": "public-key"
+            },
+            "verified": true,
+            "newCounter": 2,
+            "userVerified": true,
+            "refusals": {
+                "otherChallenge": "Unexpected authentication response challenge \"XewTGR630Wge-cdwcK-bgbWhYb79ylIlmCykNjU_tH8\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                "alteredSignature": "verified: false",
+                "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+            }
+        }
+    },
+    "ALL": [
+        {
+            "algorithm": "ES256",
+            "algorithmId": -7,
+            "registration": {
+                "options": {
+                    "challenge": "wL0PMYJpu0e5XMGk0QhE6oOlgbLL6r-59eEtgAE-ZVc",
+                    "rp": {
+                        "name": "Webauthn reference",
+                        "id": "webauthn.test"
+                    },
+                    "user": {
+                        "id": "NDI",
+                        "name": "reference@webauthn.test",
+                        "displayName": "reference"
+                    },
+                    "pubKeyCredParams": [
+                        {
+                            "alg": -7,
+                            "type": "public-key"
+                        }
+                    ],
+                    "timeout": 60000,
+                    "attestation": "none",
+                    "excludeCredentials": [],
+                    "authenticatorSelection": {
+                        "residentKey": "required",
+                        "userVerification": "required",
+                        "requireResidentKey": true
+                    },
+                    "extensions": {
+                        "credProps": true
+                    },
+                    "hints": []
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": {
+                        "credProps": {
+                            "rk": true
+                        }
+                    },
+                    "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                    "rawId": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                    "response": {
+                        "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViksGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIM4pCjAq7SRWUnZtnvivcdTMpP2D5rUfs16o9w7NCazcpQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIM4pCjAq7SRWUnZtnvivcdTMpP2D5rUfs16o9w7NCazcpQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoid0wwUE1ZSnB1MGU1WE1HazBRaEU2b09sZ2JMTDZyLTU5ZUV0Z0FFLVpWYyIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                        "publicKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2gRaqPBTgybqrji6TF9MsQ4_pT82yi2J9ELhVtnC2FluD86A_33xYfRMhLRwd78-JLcXX3DF4V-Bjn5ra2-HaA",
+                        "publicKeyAlgorithm": -7,
+                        "transports": [
+                            "internal"
+                        ]
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "credential": {
+                    "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                    "publicKey": "pQECAyYgASFYINoEWqjwU4Mm6q44ukxfTLEOP6U_NsotifRC4VbZwthZIlggbg_OgP998WH0TIS0cHe_PiS3F19wxeFfgY5-a2tvh2g",
+                    "counter": 1,
+                    "transports": [
+                        "internal"
+                    ],
+                    "aaguid": "01020304-0506-0708-0102-030405060708",
+                    "fmt": "none",
+                    "credentialType": "public-key",
+                    "userVerified": true
+                },
+                "refusals": {
+                    "otherChallenge": "Unexpected registration response challenge \"wL0PMYJpu0e5XMGk0QhE6oOlgbLL6r-59eEtgAE-ZVc\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "otherRpId": "Unexpected RP ID hash"
+                }
+            },
+            "authentication": {
+                "options": {
+                    "rpId": "webauthn.test",
+                    "challenge": "auuPFIVDKsqKi8iqLrQalcs5WL4bLE5vMOnTzRun7M8",
+                    "allowCredentials": null,
+                    "timeout": 60000,
+                    "userVerification": "required",
+                    "extensions": null
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": [],
+                    "id": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                    "rawId": "zikKMCrtJFZSdm2e-K9x1Myk_YPmtR-zXqj3Ds0JrNw",
+                    "response": {
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiYXV1UEZJVkRLc3FLaThpcUxyUWFsY3M1V0w0YkxFNXZNT25UelJ1bjdNOCIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                        "signature": "MEQCIHYq-Kn09XM1igbR9s9OcUlkaR0HrySeDf8SzsTaW3wjAiBGC-Kkm2DrGr3qT-6tRMZ93FRo8UkKBnctYd2AUnZOjw",
+                        "userHandle": "NDI"
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "newCounter": 2,
+                "userVerified": true,
+                "refusals": {
+                    "otherChallenge": "Unexpected authentication response challenge \"auuPFIVDKsqKi8iqLrQalcs5WL4bLE5vMOnTzRun7M8\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "alteredSignature": "verified: false",
+                    "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+                }
+            }
+        },
+        {
+            "algorithm": "RS256",
+            "algorithmId": -257,
+            "registration": {
+                "options": {
+                    "challenge": "hNMjpdzMDiGee_kECiZ17PSulGwEOHs8CCPf14ERfss",
+                    "rp": {
+                        "name": "Webauthn reference",
+                        "id": "webauthn.test"
+                    },
+                    "user": {
+                        "id": "NDI",
+                        "name": "reference@webauthn.test",
+                        "displayName": "reference"
+                    },
+                    "pubKeyCredParams": [
+                        {
+                            "alg": -257,
+                            "type": "public-key"
+                        }
+                    ],
+                    "timeout": 60000,
+                    "attestation": "none",
+                    "excludeCredentials": [],
+                    "authenticatorSelection": {
+                        "residentKey": "required",
+                        "userVerification": "required",
+                        "requireResidentKey": true
+                    },
+                    "extensions": {
+                        "credProps": true
+                    },
+                    "hints": []
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": {
+                        "credProps": {
+                            "rk": true
+                        }
+                    },
+                    "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                    "rawId": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                    "response": {
+                        "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YVkBZ7BlMFfZCRR18ewPITvfjo15YaCrL3Q_-nxewj9ZBoFYRQAAAAEBAgMEBQYHCAECAwQFBgcIACAxY2PbX2n0IQcf2pV5teLqxGZPb__MY1jOkVl1ld_3zKQBAwM5AQAgWQEA8uGISRQGH6vjnnyFkxmaT08S57SZBABOMEtSiYAr-uTP6PHqj5vc4TWVUOFLLirBM4UB9jTWaGrlo-Nw7Xjq-9XD8e9Regx5SpNX0sxy3BdYOd09n9ZDya4sswijKchQKBrrLkOi2QQ9Y7DXRQPIjLPXQ3aLVU3zjfvjK_8BnLj7BQU4YKu_XPBStCmWlNfu2BJ_BgqZYaslzSKRooqOCkHfQ2Ck9a0FGBAAJnjM3lSbexpBUbhxfn8qw8y32C3pFZAJfSaGBJIhxM5MiG6dHL_LNfWRpDim5FlAmFuW0hQKNikB1IC_scdGiKShXufxlIru8SaMnpQrxg5TDhyaxSFDAQAB",
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIDFjY9tfafQhBx_alXm14urEZk9v_8xjWM6RWXWV3_fMpAEDAzkBACBZAQDy4YhJFAYfq-OefIWTGZpPTxLntJkEAE4wS1KJgCv65M_o8eqPm9zhNZVQ4UsuKsEzhQH2NNZoauWj43DteOr71cPx71F6DHlKk1fSzHLcF1g53T2f1kPJriyzCKMpyFAoGusuQ6LZBD1jsNdFA8iMs9dDdotVTfON--Mr_wGcuPsFBThgq79c8FK0KZaU1-7YEn8GCplhqyXNIpGiio4KQd9DYKT1rQUYEAAmeMzeVJt7GkFRuHF-fyrDzLfYLekVkAl9JoYEkiHEzkyIbp0cv8s19ZGkOKbkWUCYW5bSFAo2KQHUgL-xx0aIpKFe5_GUiu7xJoyelCvGDlMOHJrFIUMBAAE",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiaE5NanBkek1EaUdlZV9rRUNpWjE3UFN1bEd3RU9IczhDQ1BmMTRFUmZzcyIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZS4gU2VlIGh0dHBzOi8vZ29vLmdsL3lhYlBleCJ9",
+                        "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8uGISRQGH6vjnnyFkxmaT08S57SZBABOMEtSiYAr-uTP6PHqj5vc4TWVUOFLLirBM4UB9jTWaGrlo-Nw7Xjq-9XD8e9Regx5SpNX0sxy3BdYOd09n9ZDya4sswijKchQKBrrLkOi2QQ9Y7DXRQPIjLPXQ3aLVU3zjfvjK_8BnLj7BQU4YKu_XPBStCmWlNfu2BJ_BgqZYaslzSKRooqOCkHfQ2Ck9a0FGBAAJnjM3lSbexpBUbhxfn8qw8y32C3pFZAJfSaGBJIhxM5MiG6dHL_LNfWRpDim5FlAmFuW0hQKNikB1IC_scdGiKShXufxlIru8SaMnpQrxg5TDhyaxQIDAQAB",
+                        "publicKeyAlgorithm": -257,
+                        "transports": [
+                            "internal"
+                        ]
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "credential": {
+                    "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                    "publicKey": "pAEDAzkBACBZAQDy4YhJFAYfq-OefIWTGZpPTxLntJkEAE4wS1KJgCv65M_o8eqPm9zhNZVQ4UsuKsEzhQH2NNZoauWj43DteOr71cPx71F6DHlKk1fSzHLcF1g53T2f1kPJriyzCKMpyFAoGusuQ6LZBD1jsNdFA8iMs9dDdotVTfON--Mr_wGcuPsFBThgq79c8FK0KZaU1-7YEn8GCplhqyXNIpGiio4KQd9DYKT1rQUYEAAmeMzeVJt7GkFRuHF-fyrDzLfYLekVkAl9JoYEkiHEzkyIbp0cv8s19ZGkOKbkWUCYW5bSFAo2KQHUgL-xx0aIpKFe5_GUiu7xJoyelCvGDlMOHJrFIUMBAAE",
+                    "counter": 1,
+                    "transports": [
+                        "internal"
+                    ],
+                    "aaguid": "01020304-0506-0708-0102-030405060708",
+                    "fmt": "none",
+                    "credentialType": "public-key",
+                    "userVerified": true
+                },
+                "refusals": {
+                    "otherChallenge": "Unexpected registration response challenge \"hNMjpdzMDiGee_kECiZ17PSulGwEOHs8CCPf14ERfss\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "otherRpId": "Unexpected RP ID hash"
+                }
+            },
+            "authentication": {
+                "options": {
+                    "rpId": "webauthn.test",
+                    "challenge": "jcuCdvnmbJBIvMiIbrxX4iudVjJfYIvrfx1sH1qKmdA",
+                    "allowCredentials": null,
+                    "timeout": 60000,
+                    "userVerification": "required",
+                    "extensions": null
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": [],
+                    "id": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                    "rawId": "MWNj219p9CEHH9qVebXi6sRmT2__zGNYzpFZdZXf98w",
+                    "response": {
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiamN1Q2R2bm1iSkJJdk1pSWJyeFg0aXVkVmpKZllJdnJmeDFzSDFxS21kQSIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                        "signature": "pup8puCGjlTArJOCQ8Dm6TnpRo1cM-Clco3QWq4HVcTmBLolkgeNNFCm2-Kjlr-CgcVyjo4z2UQjZWdKKocJd7AIYc2wf8JO474dbIte-3Aef5rcbwkOUa8LFf3CpepxBVjFVY3g_Ao8LVU-kTUrfa5fCcK2ayYLNGBQ_m6gzE6HA1WM2al6wmxWGiOU5EZFzh6r-kjstlrbLKYMvGHodfWiIYxRA1jswEKyR9Epow_vua8bqL3-WqY-Yw5T_eRPSPVuNaJH_yp86JQmWYcOfzRPLiDkK8bspZBwDKYPyLo_K2lb6JjnU6danf2RUxbZmlQVRYgpOx3X-7OccG4zeA",
+                        "userHandle": "NDI"
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "newCounter": 2,
+                "userVerified": true,
+                "refusals": {
+                    "otherChallenge": "Unexpected authentication response challenge \"jcuCdvnmbJBIvMiIbrxX4iudVjJfYIvrfx1sH1qKmdA\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "alteredSignature": "verified: false",
+                    "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+                }
+            }
+        },
+        {
+            "algorithm": "EdDSA",
+            "algorithmId": -8,
+            "registration": {
+                "options": {
+                    "challenge": "PMj76H3Y0Jnfgaz77rfwTz9K_DU9EbiJayNhirJc39U",
+                    "rp": {
+                        "name": "Webauthn reference",
+                        "id": "webauthn.test"
+                    },
+                    "user": {
+                        "id": "NDI",
+                        "name": "reference@webauthn.test",
+                        "displayName": "reference"
+                    },
+                    "pubKeyCredParams": [
+                        {
+                            "alg": -8,
+                            "type": "public-key"
+                        }
+                    ],
+                    "timeout": 60000,
+                    "attestation": "none",
+                    "excludeCredentials": [],
+                    "authenticatorSelection": {
+                        "residentKey": "required",
+                        "userVerification": "required",
+                        "requireResidentKey": true
+                    },
+                    "extensions": {
+                        "credProps": true
+                    },
+                    "hints": []
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": {
+                        "credProps": {
+                            "rk": true
+                        }
+                    },
+                    "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                    "rawId": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                    "response": {
+                        "attestationObject": "o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViBsGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIHAVnPn9yNM-xEvDjeFL0Hnjwg5P9S0O8PKdFlk-Ff6rpAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVhFAAAAAQECAwQFBgcIAQIDBAUGBwgAIHAVnPn9yNM-xEvDjeFL0Hnjwg5P9S0O8PKdFlk-Ff6rpAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiUE1qNzZIM1kwSm5mZ2F6NzdyZndUejlLX0RVOUViaUpheU5oaXJKYzM5VSIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZSwib3RoZXJfa2V5c19jYW5fYmVfYWRkZWRfaGVyZSI6ImRvIG5vdCBjb21wYXJlIGNsaWVudERhdGFKU09OIGFnYWluc3QgYSB0ZW1wbGF0ZS4gU2VlIGh0dHBzOi8vZ29vLmdsL3lhYlBleCJ9",
+                        "publicKey": "MCowBQYDK2VwAyEAPnZwr4uQ42r6pT_1OIaI3VOvrdIZNo820N5DLfAZLbA",
+                        "publicKeyAlgorithm": -8,
+                        "transports": [
+                            "internal"
+                        ]
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "credential": {
+                    "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                    "publicKey": "pAEBAycgBiFYID52cK-LkONq-qU_9TiGiN1Tr63SGTaPNtDeQy3wGS2w",
+                    "counter": 1,
+                    "transports": [
+                        "internal"
+                    ],
+                    "aaguid": "01020304-0506-0708-0102-030405060708",
+                    "fmt": "none",
+                    "credentialType": "public-key",
+                    "userVerified": true
+                },
+                "refusals": {
+                    "otherChallenge": "Unexpected registration response challenge \"PMj76H3Y0Jnfgaz77rfwTz9K_DU9EbiJayNhirJc39U\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected registration response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "otherRpId": "Unexpected RP ID hash"
+                }
+            },
+            "authentication": {
+                "options": {
+                    "rpId": "webauthn.test",
+                    "challenge": "XewTGR630Wge-cdwcK-bgbWhYb79ylIlmCykNjU_tH8",
+                    "allowCredentials": null,
+                    "timeout": 60000,
+                    "userVerification": "required",
+                    "extensions": null
+                },
+                "response": {
+                    "authenticatorAttachment": "platform",
+                    "clientExtensionResults": [],
+                    "id": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                    "rawId": "cBWc-f3I0z7ES8ON4UvQeePCDk_1LQ7w8p0WWT4V_qs",
+                    "response": {
+                        "authenticatorData": "sGUwV9kJFHXx7A8hO9-OjXlhoKsvdD_6fF7CP1kGgVgFAAAAAg",
+                        "clientDataJSON": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiWGV3VEdSNjMwV2dlLWNkd2NLLWJnYldoWWI3OXlsSWxtQ3lrTmpVX3RIOCIsIm9yaWdpbiI6Imh0dHBzOi8vd2ViYXV0aG4udGVzdCIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+                        "signature": "Kh9l4aMufmTwmFb0-qi3L534hffBTz5-3C-6c2qf4BeuY8hivmfBXRzKNs1Rz69bzEIyf4uP_s3yzEQTYbyqAA",
+                        "userHandle": "NDI"
+                    },
+                    "type": "public-key"
+                },
+                "verified": true,
+                "newCounter": 2,
+                "userVerified": true,
+                "refusals": {
+                    "otherChallenge": "Unexpected authentication response challenge \"XewTGR630Wge-cdwcK-bgbWhYb79ylIlmCykNjU_tH8\", expected \"b3RoZXItY2hhbGxlbmdl\"",
+                    "otherOrigin": "Unexpected authentication response origin \"https://webauthn.test\", expected \"https://other.test\"",
+                    "alteredSignature": "verified: false",
+                    "counterAlreadySeen": "Response counter value 2 was lower than expected 2"
+                }
+            }
+        }
+    ]
+}
