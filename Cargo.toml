@@ -1,0 +1,48 @@
+[package]
+name = "axum-webauthn"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.94"
+description = "Blackcube passkeys for axum: the WebAuthn ceremonies on webauthn-rs-core, the challenges kept in the cache of the application, the login middleware, the catalogue of authenticator models. Port of blackcube/webauthn."
+authors = ["Philippe Gaultier <philippe@blackcube.io>"]
+license = "BSD-3-Clause"
+homepage = "https://github.com/blackcubeio/axum-webauthn"
+repository = "https://github.com/blackcubeio/axum-webauthn"
+readme = "README.md"
+keywords = ["axum", "webauthn", "passkey", "fido2", "authentication"]
+categories = ["web-programming::http-server", "authentication"]
+include = ["src/**", "tests/*.rs", "tests/support/**", "samples/**", "external-data/**", "docs/**", "llm-doc/**", "README.md", "CHANGELOG.md", "LICENSE.md"]
+
+[features]
+default = []
+# The command line `webauthn:refreshDevices`, a clap `Args` the application adds to its own `Subcommand`.
+command = ["dep:clap"]
+
+[dependencies]
+axum = "0.8"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"], optional = true }
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_cbor_2 = "0.13"
+serde_json = "1"
+sha2 = "0.10"
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+url = "2"
+webauthn-rs-core = "0.6.3"
+
+[dev-dependencies]
+chrono = "0.4"
+dotenvy = "0.15"
+redis = { version = "1.8", features = ["tokio-comp", "connection-manager"] }
+sea-orm = { version = "2.0.4", features = ["sqlx-mysql", "runtime-tokio-rustls", "macros", "with-chrono"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+
+[[test]]
+name = "refresh_devices_command"
+required-features = ["command"]
+
+[lints.clippy]
+# Signature Blackcube : comparaison explicite (`x == false`), jamais `!x`.
+bool_comparison = "allow"
