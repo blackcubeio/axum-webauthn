@@ -10,11 +10,10 @@ stages:
 
 check:
   stage: check
+  # Joignables sous leur nom d'image : mysql, redis.
   services:
-    - name: mysql:8.4
-      alias: mysql
-    - name: redis:7
-      alias: redis
+    - mysql:8.4
+    - redis:7
   cache:
     - key:
         files:
