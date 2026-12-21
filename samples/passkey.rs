@@ -1,7 +1,7 @@
 //! SAMPLE — the passkeys of the application, on sea-orm, for the table of `samples/passkeys.sql`. Copy it into the
 //! application: the owner column (`userId` here) is its own, as is the foreign key to its users.
 
-use axum_webauthn::Passkey;
+use axum_webauthn::{OwnerId, Passkey};
 use sea_orm::entity::prelude::*;
 use sea_orm::{ActiveValue, ConnectionTrait};
 
@@ -39,7 +39,7 @@ impl ActiveModelBehavior for ActiveModel {
     where
         C: ConnectionTrait,
     {
-        let now = chrono::Local::now().naive_local();
+        let now = chrono::Utc::now().naive_utc();
 
         if insert == true {
             self.date_create = ActiveValue::Set(now);
@@ -53,6 +53,14 @@ impl ActiveModelBehavior for ActiveModel {
 impl Passkey for Model {
     fn id(&self) -> &str {
         &self.id
+    }
+
+    fn owner_id(&self) -> OwnerId {
+        OwnerId::Number(self.user_id)
+    }
+
+    fn name(&self) -> &str {
+        &self.name
     }
 
     fn credential_public_key(&self) -> &str {

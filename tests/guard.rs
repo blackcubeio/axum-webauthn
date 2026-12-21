@@ -1,4 +1,4 @@
-//! THE PASSKEY LOGIN of blackcube/webauthn — the tests of its `PasskeyMiddlewareCest`, on the sample login behind
+//! THE PASSKEY LOGIN of blackcube/webauthn — the tests of its `PasskeyMiddlewareCest`, on the sample store behind
 //! `passkey_guard`: a reference login reaches the handler with its passkey and its body, anything else is refused. The
 //! middleware is run as axum runs it, on a real `Router`; a real database, the cache of the samples on the local
 //! Redis, no mock.
@@ -10,6 +10,7 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::extract::Extension;
 use axum::http::{Request, StatusCode};
+use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use axum_webauthn::passkey_guard;
@@ -17,7 +18,6 @@ use sea_orm::{ActiveModelTrait, ActiveValue, DatabaseConnection, IntoActiveModel
 use serde_json::{Value, json};
 use support::ReferenceCeremony;
 use support::passkey::Model as Passkey;
-use support::passkey_login::SamplePasskeyLogin;
 use tower::ServiceExt;
 
 /// The route that signs in, behind the middleware: it answers the owner of the passkey and the body it was given.
@@ -28,13 +28,17 @@ async fn sign_in(Extension(passkey): Extension<Passkey>, body: String) -> Json<V
     }))
 }
 
+/// The refusal of the application: one answer for every cause.
+fn refuse() -> Response {
+    StatusCode::UNAUTHORIZED.into_response()
+}
+
 /// The router of the application, and the answer it gives to this body.
 async fn post_login(db: &DatabaseConnection, body: Value) -> (StatusCode, Value) {
-    let login = Arc::new(SamplePasskeyLogin { db: db.clone() });
-    let challenges = Arc::new(support::passkey_challenges(120).await);
+    let ceremonies = Arc::new(support::passkey_ceremonies(db).await);
     let router = Router::new()
         .route("/auth/passkeys/token", post(sign_in))
-        .route_layer(passkey_guard(login, challenges));
+        .route_layer(passkey_guard(ceremonies, refuse));
     let request = Request::post("/auth/passkeys/token")
         .header("host", support::REFERENCE.rp_id.as_str())
         .header("content-type", "application/json")
