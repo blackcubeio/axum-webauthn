@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
 Initial release.
 
 - `PasskeyCeremonies`: the code of the passkey routes, one method each — the options of an enrolment
