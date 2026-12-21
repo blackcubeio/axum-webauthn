@@ -29,7 +29,7 @@ impl ActiveModelBehavior for ActiveModel {
     where
         C: ConnectionTrait,
     {
-        let now = chrono::Local::now().naive_local();
+        let now = chrono::Utc::now().naive_utc();
 
         if insert == true {
             self.date_create = ActiveValue::Set(now);

@@ -2,8 +2,8 @@
 
 ## Split
 
-- Crate: `Webauthn`, `WebauthnConfig`, `PasskeyChallenges`, the traits `ChallengeCache`, `Passkey`, `PasskeyLogin`, `PasskeyDevices`, the middleware `passkey_guard`, `PasskeyDevicesRefresh`, the command, the registry, the samples. No route, no table created, no database nor cache, no user model.
-- Application: the configuration, a `ChallengeCache` on a shared store, the tables and models copied from `samples/` (owner column, foreign key to its users), its `PasskeyLogin`, its `PasskeyDevices`, its handlers (enrolment options and completion, login options, sign-in after the middleware, list and removal), the session or token, running `webauthn:refreshDevices`.
+- Crate: the ceremonies (`PasskeyCeremonies`, the code of the routes), `Webauthn`, `WebauthnConfig`, `PasskeyChallenges`, the traits `ChallengeCache`, `Passkey`, `PasskeyStore`, `PasskeyDevices`, the middleware `passkey_guard`, `PasskeyDevicesRefresh`, the command, the registry, the samples. No route, no handler, no table created, no database nor cache, no user model.
+- Application: the configuration, a `ChallengeCache` on a shared store, the tables and models copied from `samples/` (owner column, foreign key to its users), its `PasskeyStore`, its `PasskeyDevices`, its handlers (each calls the method of its route and answers), the refusal of the middleware, the session or token, running `webauthn:refreshDevices`.
 
 ## Installation
 
@@ -12,7 +12,7 @@
 axum-webauthn = { version = "1.0", features = ["command"] }
 ```
 
-The crate ships `src/`, `tests/*.rs` and `tests/support/` (not `tests/output/`, written by the tests), `samples/`, `external-data/`, `docs/`, `llm-doc/`, `README.md`, `CHANGELOG.md`, `LICENSE.md` (`Cargo.toml:14`): 2 694 883 bytes packaged on 2026-12-21.
+The crate ships `src/`, `tests/*.rs` and `tests/support/` (not `tests/output/`, written by the tests), `samples/`, `external-data/`, `docs/`, `llm-doc/`, `README.md`, `CHANGELOG.md`, `LICENSE.md` (`Cargo.toml:14`): 2 702 680 bytes packaged on 2026-12-21.
 
 ## Wiring
 
@@ -23,37 +23,43 @@ let webauthn = Webauthn::new(WebauthnConfig {
     origin: Some("https://example.com".to_string()),
     ..WebauthnConfig::default()
 });
-let challenges = Arc::new(PasskeyChallenges::new(RedisChallengeCache::connect(&redis_url).await?, webauthn));
-let login = Arc::new(SamplePasskeyLogin { db: db.clone() });
+let challenges = PasskeyChallenges::new(RedisChallengeCache::connect(&redis_url).await?, webauthn);
+let ceremonies = Arc::new(PasskeyCeremonies::new(SamplePasskeyStore { db: db.clone() }, challenges));
 
 let router = Router::new()
     .route("/auth/passkeys/token", post(sign_in))
-    .route_layer(passkey_guard(login, challenges.clone()))
+    .route_layer(passkey_guard(ceremonies.clone(), refuse))
     .route("/auth/passkeys/challenge", post(login_options))
-    .with_state(challenges);
+    .route("/account/passkeys", post(create))
+    .route("/account/passkeys/{id}", delete(remove))
+    .with_state(ceremonies);
 ```
+
+The handlers take `State<Arc<PasskeyCeremonies<SamplePasskeyStore, RedisChallengeCache>>>`; `refuse` is a `fn() -> Response`.
 
 ## Routes (application, paths free)
 
-| Route | Handler of the application |
-|---|---|
-| `POST /account/passkeys/challenge` (signed in) | `challenges.creation_options(user_id, …)` |
-| `POST /account/passkeys` (signed in), body `{challenge, name, credential}` | `take(Enrol)` + owner check + `verify_registration()` + new row |
-| `GET /account/passkeys` (signed in) | the rows of the owner |
-| `DELETE /account/passkeys/:id` (signed in) | the row + owner check + delete |
-| `POST /auth/passkeys/challenge` | `challenges.request_options()` |
-| `POST /auth/passkeys/token`, body `{challenge, credential}` | `route_layer(passkey_guard(…))` then the sign-in handler reading `Extension<Passkey>` |
+| Route | Handler of the application calls | Answer of the handler (its choice) |
+|---|---|---|
+| `POST /account/passkeys/challenge` (signed in) | `enrol_options(user_id, &user_handle, &user_name, &user_display_name, &headers)` | `None` → 503, else the options as JSON |
+| `POST /account/passkeys` (signed in), `Json<EnrolmentBody>` `{challenge, name, credential}` | `enrol(user_id, &body, &headers)` | `None` → 422, else the passkey |
+| `GET /account/passkeys` (signed in) | `passkeys(user_id)` | the list |
+| `DELETE /account/passkeys/{id}` (signed in) | `remove(user_id, &id)` | `false` → 404, else 204 |
+| `POST /auth/passkeys/challenge` | `login_options(&headers)` | `None` → 503, else the options as JSON |
+| `POST /auth/passkeys/token`, `Json<LoginBody>` `{challenge, credential}` | `verify(&body, &headers)`, or `route_layer(passkey_guard(…))` then `Extension<Passkey>` | `None` → 401, else the session or token |
+
+The owner is the one of the session or the token of the application, never a value of the body. Paths with a parameter are written `{id}` in axum 0.8.
 
 The browser side decodes the base64url fields into the native options and posts back the credential in base64url: `@blackcube/aurelia-webauthn` (npm) for Aurelia 2.
 
 ## Tests
 
-- `cargo test --all-features`: `tests/webauthn.rs` 8, `tests/challenges.rs` 7, `tests/passkey.rs` 4, `tests/guard.rs` 7, `tests/devices.rs` 3, `tests/refresh_devices_command.rs` 2 (feature `command`, `Cargo.toml:42-44`) — 31 tests on 2026-12-21. No mock.
+- `cargo test --all-features`: `tests/webauthn.rs` 8, `tests/challenges.rs` 7, `tests/passkey.rs` 4, `tests/ceremonies.rs` 8, `tests/guard.rs` 7, `tests/devices.rs` 3, `tests/refresh_devices_command.rs` 2 (feature `command`, `Cargo.toml:42-44`) — 39 tests on 2026-12-21. No mock.
 - The samples are compiled into the tests (`#[path]` modules of `tests/support/mod.rs:6-13`).
-- MySQL: `DB_URL` in `.env` (gitignored, `.env.example`), read by `dotenvy`; `passkeys` and `passkeyDevices` dropped and created again from `samples/*.sql` by each test that needs them (`database()`, `tests/support/mod.rs:203-213`), under a lock (`DATABASE_LOCK`, `:199`): the tests of a file share the tables.
-- Redis: `REDIS_URL`; a new connection per step (`redis_cache()`, `:164-171`), so a challenge is only found if the store outlives the instance.
-- Reference: `tests/support/reference-ceremonies.data.json`, the constants of `tests/Support/ReferenceCeremonies.php` of `blackcube/webauthn` exported as JSON (the same file as `@blackcube/nestjs-webauthn`): `RP_ID` `webauthn.test`, `ORIGIN` `https://webauthn.test`, `USER_ID` `42`, `ES256`, `RS256`, `EDDSA`, `ALL`; `REFERENCE` (`:103`), `verified_ceremonies()` = ES256 and RS256 (`:108`).
-- `webauthn-rs-core` draws its challenges: `registration_state()` / `authentication_state()` (`:140-153`) take a state it drew and put the challenge of the reference in its JSON — the state the cache would have held. `keep_login_challenge()` (`:187`) stores it under the key of the reference challenge.
+- MySQL: `DB_URL` in `.env` (gitignored, `.env.example`), read by `dotenvy`; `passkeys` and `passkeyDevices` dropped and created again from `samples/*.sql` by each test that needs them (`database()`, `tests/support/mod.rs:232-242`), under a lock (`DATABASE_LOCK`, `:228`): the tests of a file share the tables.
+- Redis: `REDIS_URL`; a new connection per step (`redis_cache()`, `:168-175`), so a challenge is only found if the store outlives the instance.
+- Reference: `tests/support/reference-ceremonies.data.json`, the constants of `tests/Support/ReferenceCeremonies.php` of `blackcube/webauthn` exported as JSON (the same file as `@blackcube/nestjs-webauthn`): `RP_ID` `webauthn.test`, `ORIGIN` `https://webauthn.test`, `USER_ID` `42`, `ES256`, `RS256`, `EDDSA`, `ALL`; `REFERENCE` (`:107`), `verified_ceremonies()` = ES256 and RS256 (`:112`).
+- `webauthn-rs-core` draws its challenges: `registration_state()` / `authentication_state()` (`:144-157`) take a state it drew and put the challenge of the reference in its JSON — the state the cache would have held. `keep_enrol_challenge()` (`:197-210`, with the owner and the user handle of the reference options) and `keep_login_challenge()` (`:213-225`) store it under the key of the reference challenge. `passkey_ceremonies()` (`:191-193`) builds the ceremonies on `SamplePasskeyStore` and the local Redis.
 
 CI (`.gitlab-ci.yml`): `cargo fmt --check`, `cargo clippy --all-features --all-targets -- -D warnings`, `cargo test --all-features` on `rust:1.99-slim-bookworm`, with `mysql:8.4` and `redis:7` as services of the job (`DB_URL`, `REDIS_URL` set there).
 

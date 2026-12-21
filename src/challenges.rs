@@ -83,23 +83,34 @@ pub enum ChallengeState {
     Authentication(AuthenticationState),
 }
 
-/// A challenge taken from the cache: its owner (the user the enrolment was issued for, `None` for a login) and the
-/// state that verifies its answer.
+/// A challenge taken from the cache: its owner and the user handle of its options (the user the enrolment was issued
+/// for, `None` for a login), and the state that verifies its answer.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PendingChallenge {
     user_id: Option<OwnerId>,
+    #[serde(default)]
+    user_handle: Option<String>,
     state: ChallengeState,
 }
 
 impl PendingChallenge {
-    pub fn new(user_id: Option<OwnerId>, state: ChallengeState) -> PendingChallenge {
-        PendingChallenge { user_id, state }
+    pub fn new(user_id: Option<OwnerId>, user_handle: Option<String>, state: ChallengeState) -> PendingChallenge {
+        PendingChallenge {
+            user_id,
+            user_handle,
+            state,
+        }
     }
 
     /// The owner given when the challenge was issued; the caller compares it with the signed-in user at enrolment.
     pub fn user_id(&self) -> Option<&OwnerId> {
         self.user_id.as_ref()
+    }
+
+    /// The user handle of the enrolment options, base64url: what the passkey stores. `None` for a login.
+    pub fn user_handle(&self) -> Option<&str> {
+        self.user_handle.as_deref()
     }
 
     /// The state of an enrolment, `None` for a login.
@@ -156,7 +167,11 @@ impl<C: ChallengeCache> PasskeyChallenges<C> {
             self.webauthn
                 .creation_options(user_handle, user_name, user_display_name, enrolled_credentials, headers)?;
         let challenge = URL_SAFE_NO_PAD.encode(&options.challenge);
-        let pending_challenge = PendingChallenge::new(Some(user_id.into()), ChallengeState::Registration(state));
+        let pending_challenge = PendingChallenge::new(
+            Some(user_id.into()),
+            Some(user_handle.to_string()),
+            ChallengeState::Registration(state),
+        );
         let kept = self
             .store(&challenge, ChallengePurpose::Enrol, &pending_challenge)
             .await;
@@ -169,7 +184,7 @@ impl<C: ChallengeCache> PasskeyChallenges<C> {
     pub async fn request_options(&self, headers: &HeaderMap) -> Option<PublicKeyCredentialRequestOptions> {
         let (options, state) = self.webauthn.request_options(headers)?;
         let challenge = URL_SAFE_NO_PAD.encode(&options.challenge);
-        let pending_challenge = PendingChallenge::new(None, ChallengeState::Authentication(state));
+        let pending_challenge = PendingChallenge::new(None, None, ChallengeState::Authentication(state));
         let kept = self
             .store(&challenge, ChallengePurpose::Login, &pending_challenge)
             .await;

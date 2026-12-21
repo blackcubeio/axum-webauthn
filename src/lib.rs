@@ -2,12 +2,14 @@
 //! verifies their answers; the application keeps its passkeys, its challenges and its models where it wants, through
 //! traits:
 //!   - [`ChallengeCache`], the cache the challenges wait in (Redis in the samples);
-//!   - [`Passkey`] and [`PasskeyLogin`], its passkeys as the login reads them, the middleware [`passkey_guard`];
+//!   - [`Passkey`] and [`PasskeyStore`], its passkeys: the routes call [`PasskeyCeremonies`], one method each, or
+//!     the middleware [`passkey_guard`] for the login;
 //!   - [`PasskeyDevices`], the catalogue of authenticator models refreshed from the registry shipped in the crate.
 //!
 //! The JSON contract is the one of the other ports: options in, `{challenge, credential}` back, base64url. The
 //! options draw the challenge ([`PasskeyChallenges::creation_options`], [`PasskeyChallenges::request_options`]).
 
+mod ceremonies;
 mod challenges;
 #[cfg(feature = "command")]
 mod command;
@@ -17,6 +19,7 @@ mod guard;
 mod passkey;
 mod webauthn;
 
+pub use ceremonies::{EnrolmentBody, LoginBody, PasskeyCeremonies, PasskeyStore};
 pub use challenges::{
     CACHE_KEY_PREFIX, ChallengeCache, ChallengePurpose, ChallengeState, OwnerId, PasskeyChallenges, PendingChallenge,
 };
@@ -26,7 +29,7 @@ pub use config::{DEFAULT_CHALLENGE_TTL, DEFAULT_TIMEOUT, WebauthnConfig};
 pub use devices::{
     PasskeyDevice, PasskeyDevices, PasskeyDevicesRefresh, REGISTRY, RefreshError, RefreshResult, RegistryEntry,
 };
-pub use guard::{LOGIN_BODY_LIMIT, PasskeyGuard, PasskeyLogin, passkey_guard, verify_passkey_login};
+pub use guard::{LOGIN_BODY_LIMIT, PasskeyGuard, passkey_guard};
 pub use passkey::Passkey;
 pub use webauthn::{ALGORITHMS, EnrolledCredential, RegistrationInfo, Webauthn};
 

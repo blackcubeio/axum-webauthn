@@ -1,66 +1,53 @@
 # The login middleware
 
 `passkey_guard` is an axum middleware (`route_layer`). Set on the route of the application that signs a user in, it
-verifies the login; the handler only signs in the owner of the passkey it receives. The application tells it how to
-find its passkeys, how to save their counter, and how to refuse: the trait `PasskeyLogin`.
+verifies the login with the ceremonies of the application; the handler only signs in the owner of the passkey it
+receives.
 
 ```rust
 let router = Router::new()
     .route("/auth/passkeys/token", post(sign_in))
-    .route_layer(passkey_guard(Arc::new(login), challenges.clone()));
+    .route_layer(passkey_guard(ceremonies.clone(), refuse));
 ```
 
 ## What it does
 
 The body is `{challenge, credential}`: the challenge of the login options, and what `navigator.credentials.get()`
-returned, in its JSON form. The middleware reads the body itself (at most `LOGIN_BODY_LIMIT`, 64 KiB).
+returned, in its JSON form. The middleware reads the body itself (at most `LOGIN_BODY_LIMIT`, 64 KiB) as a
+`LoginBody`.
 
-1. takes the challenge from the cache (`ChallengePurpose::Login`): it serves once;
-2. finds the passkey with `get_passkey(credential.id)`;
-3. refuses a passkey that is unknown or inactive;
-4. verifies the signature against the public key and the counter of the passkey;
-5. saves the new counter with `save_counter()`;
-6. lets the request through: the passkey in its extensions (`Extension<L::Passkey>`), the body given back to the
-   handler as it came.
+1. calls `verify(&body, &headers)` of the ceremonies (see [ceremonies.md](ceremonies.md)): the challenge taken once,
+   the passkey found and active, the signature verified, the new counter saved;
+2. lets the request through: the passkey in its extensions (`Extension<S::Passkey>`, the passkey of the store), the
+   body given back to the handler as it came.
 
-Anything wrong at any step is answered by `refuse()`, with no difference between the causes: telling them apart would
-tell a stranger which keys exist. The cause is logged as a warning (`tracing`).
+A refused login is answered by `refuse()`, with no difference between the causes: telling them apart would tell a
+stranger which keys exist. The cause is logged by the ceremonies, or by the middleware for a body that cannot be read
+or is not a `LoginBody` (`tracing`).
 
 ## What the application writes
 
+The ceremonies, and a function that refuses:
+
 ```rust
+use std::sync::Arc;
+
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum_webauthn::PasskeyLogin;
+use axum_webauthn::{PasskeyCeremonies, passkey_guard};
 
-pub struct SamplePasskeyLogin {
-    pub db: DatabaseConnection,
+fn refuse() -> Response {
+    StatusCode::UNAUTHORIZED.into_response()
 }
 
-impl PasskeyLogin for SamplePasskeyLogin {
-    type Passkey = Passkey;
-
-    async fn get_passkey(&self, credential_id: &str) -> Option<Passkey> {
-        PasskeyEntity::find_by_id(credential_id.to_string()).one(&self.db).await.ok().flatten()
-    }
-
-    async fn save_counter(&self, passkey: &Passkey, counter: u32) -> bool {
-        let mut active_model = passkey.clone().into_active_model();
-
-        active_model.counter = ActiveValue::Set(i32::try_from(counter).unwrap_or(i32::MAX));
-
-        active_model.update(&self.db).await.is_ok()
-    }
-
-    fn refuse(&self) -> Response {
-        StatusCode::UNAUTHORIZED.into_response()
-    }
-}
+let ceremonies = Arc::new(PasskeyCeremonies::new(SamplePasskeyStore { db: db.clone() }, challenges));
+let router = Router::new()
+    .route("/auth/passkeys/token", post(sign_in))
+    .route_layer(passkey_guard(ceremonies.clone(), refuse));
 ```
 
-`get_passkey()` is where an inactive owner is refused too: answer `None` for a passkey whose user is blocked. A
-counter that was not saved refuses the login. `refuse()` holds what the answer needs (a translated message, a body of
-the application).
+`refuse` is a plain function (`fn() -> Response`): it builds what the answer needs (a status, a body of the
+application). The ceremonies are the ones the other handlers share, in their `Arc`.
 
 ## The handler
 
@@ -71,8 +58,16 @@ async fn sign_in(Extension(passkey): Extension<Passkey>) -> Json<Session> {
 }
 ```
 
-## Without the middleware
+`get_passkey()` of the store is where an inactive owner is refused too: answer `None` for a passkey whose user is
+blocked.
 
-`verify_passkey_login(&login, &challenges, &headers, &body)` runs steps 1 to 5 on a body the application read itself
-(another route shape, a socket): the passkey, or `None`. A body of another shape is read by the application, which
-then calls the steps one by one (`take`, `create_credential_record`, `verify_authentication`).
+## Changing a step
+
+| Piece | Default |
+|---|---|
+| `LOGIN_BODY_LIMIT` | `64 * 1024`, the largest body read |
+| `PasskeyGuard` | the state of the middleware: the ceremonies and `refuse` |
+| the passkey given to the handler | `Extension<S::Passkey>` |
+
+A body of another shape (a form field, other names) is read by the handler, which then calls `verify()` itself with a
+`LoginBody` it builds.

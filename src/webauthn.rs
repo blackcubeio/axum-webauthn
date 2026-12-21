@@ -19,6 +19,7 @@ use webauthn_rs_core::proto::{
 };
 
 use crate::config::WebauthnConfig;
+use crate::passkey::Passkey;
 
 /// The algorithms offered and verified, in this order: ES256, RS256. EdDSA, the first of the other ports, is left out:
 /// `webauthn-rs-core` does not verify its signatures (`crypto.rs`, `SshPublicKeyEDUnsupported`).
@@ -38,6 +39,15 @@ pub struct EnrolledCredential {
     pub id: String,
     /// Its transports (`internal`, `hybrid`, `usb`…), empty when unknown.
     pub transports: Vec<String>,
+}
+
+impl<P: Passkey> From<&P> for EnrolledCredential {
+    fn from(passkey: &P) -> EnrolledCredential {
+        EnrolledCredential {
+            id: passkey.id().to_string(),
+            transports: passkey.transport_list(),
+        }
+    }
 }
 
 /// The passkey a verified enrolment gives, as the columns store it — what `blackcube/webauthn` stores for the same

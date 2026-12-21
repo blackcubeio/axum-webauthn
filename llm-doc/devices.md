@@ -24,7 +24,7 @@ The icons decode with padding indifferent (`ICON_BASE64`, `:25-28`): four PNG of
 
 `trait PasskeyDevices: Send + Sync` (`:53-57`): `save_devices(&[PasskeyDevice]) -> impl Future<Output = Result<u64, String>> + Send` — insert or update these, remove the others, in one transaction; the number removed. `PasskeyDevice {aaguid, name, icon_light: Option<String>, icon_dark: Option<String>}` (`:45`), the icons as file names.
 
-Sample (`samples/passkey_device.rs`): the sea-orm entity of `passkeyDevices` (`:10-23`, dates in `before_save` `:25-41`); `SamplePasskeyDevices { db }` (`:43`) begins a transaction, `replace()` (`:70`) deletes the rows absent from the list and updates or inserts the others, then commit, or rollback and the error.
+Sample (`samples/passkey_device.rs`): the sea-orm entity of `passkeyDevices` (`:10-23`, dates in UTC in `before_save` `:25-41`); `SamplePasskeyDevices { db }` (`:43`) begins a transaction, `replace()` (`:70`) deletes the rows absent from the list and updates or inserts the others, then commit, or rollback and the error.
 
 ## RefreshDevicesCommand
 

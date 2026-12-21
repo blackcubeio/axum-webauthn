@@ -1,48 +1,47 @@
 # axum-webauthn — Login middleware
 
-`passkey_guard(login: Arc<L>, challenges: Arc<PasskeyChallenges<C>>)` (`src/guard.rs:61-80`), `L: PasskeyLogin`, `C: ChallengeCache`: an axum layer (`from_fn_with_state` on `PasskeyGuard<L, C>`, `:42-54`) for `route_layer`. The axum form of the `AbstractPasskeyMiddleware` of `blackcube/webauthn`; the split trait-of-the-application / middleware-of-the-crate is the one of `axum-socketio-rest` (`SocketIoBearer` + `bearer_guard`).
+`passkey_guard(ceremonies: Arc<PasskeyCeremonies<S, C>>, refuse: fn() -> Response)` (`src/guard.rs:39-58`), `S: PasskeyStore`, `C: ChallengeCache`: an axum layer (`from_fn_with_state` on `PasskeyGuard<S, C>`, `:57`) for `route_layer`. The axum form of the `AbstractPasskeyMiddleware` of `blackcube/webauthn`.
 
-## PasskeyLogin
+## State
 
-`trait PasskeyLogin: Send + Sync + 'static` (`:26-39`).
+`PasskeyGuard<S, C> { ceremonies: Arc<PasskeyCeremonies<S, C>>, refuse: fn() -> Response }` (`:21-24`), `Clone` by hand (`:26-33`): the `Arc` cloned, no bound on `S`/`C`.
 
-| Member | Contract |
+## The middleware (guard, `:60-94`)
+
+Reads the body (`to_bytes`, at most `LOGIN_BODY_LIMIT` = 64 KiB, `:18`, `:69`), parses it as `LoginBody` (`:71`), runs `ceremonies.verify(&login_body, &parts.headers)` (`:73`, see `ceremonies.md`); a passkey → the request rebuilt with the same bytes (`Body::from`, `:88`), the passkey inserted in its extensions (`:89`), `next.run`; anything else → `(refuse)()` (`:92`). One answer for every cause; the causes of a refused login are logged by the ceremonies.
+
+| Refusal of the middleware itself | Log (warn) |
 |---|---|
-| `type Passkey: Passkey` | put on the request as `Extension<Self::Passkey>` |
-| `get_passkey(credential_id) -> impl Future<Output = Option<Self::Passkey>> + Send` | `:32`; `None` refuses (also the place to refuse a blocked owner) |
-| `save_counter(passkey, counter: u32) -> impl Future<Output = bool> + Send` | `:35`; `false` refuses |
-| `refuse() -> Response` | `:38`; one answer for every cause |
+| the body cannot be read (over the limit, broken stream) | `Passkey login refused: the body cannot be read: <error>` (`:82`) |
+| the body is not a `LoginBody` (`challenge` string, `credential` parsing as `proto::PublicKeyCredential`) | `Passkey login refused: the body carries no challenge and credential: <error>` (`:76`) |
 
-## The middleware (guard, `:82-115`)
+## What the application gives
 
-Reads the body (`to_bytes`, at most `LOGIN_BODY_LIMIT` = 64 KiB, `:22`), runs `verify_passkey_login`; a passkey → the request rebuilt with the same bytes (`Body::from`, `:109`), the passkey inserted in its extensions (`:110`), `next.run`; anything else → `login.refuse()` (`:113`).
+| Argument | Contract |
+|---|---|
+| `ceremonies` | the `Arc<PasskeyCeremonies<S, C>>` its handlers share; `S::Passkey` is put on the request as `Extension<S::Passkey>` |
+| `refuse` | `fn() -> Response`, a plain function (no capture); one answer for every cause |
 
-## verify_passkey_login (`:120-169`)
+## Extension
 
-| Step | Line | Refusal log |
-|---|---|---|
-| body JSON with `challenge` string and `credential` parsing as `proto::PublicKeyCredential` (`login_body_of`, `:172-178`) | `:127-130` | warn `Passkey login refused: the body carries no challenge and credential` (`:164`) |
-| `challenges.take(challenge, ChallengePurpose::Login)` | `:130` | warn `Passkey login refused: no pending challenge` (`:160`) |
-| `login.get_passkey(credential.id)` (only when a challenge was pending), active | `:131-132` | warn `Passkey login refused: unknown or inactive passkey <id>` (`:156`) |
-| `create_credential_record()` from the columns (`transport_list()`), `verify_authentication(credential, authentication_state, record, headers)` | `:134-145` | logged by `Webauthn` (`WebAuthn login refused: …`) |
-| `login.save_counter(passkey, result.counter())` | `:148` | error `Passkey login refused: the counter of <id> was not saved` (`:151`) |
+The handler reads `Extension<S::Passkey>` (the model of the application, `Extension<Passkey>` with the sample) and signs in its owner; the body is still readable by the handler (`String`, `Json<…>`). A blocked owner is refused by `get_passkey()` of the store, or by the handler.
 
-Answers the passkey, or `None`. The challenge is consumed before the passkey is read: a refused login cannot be retried with the same challenge. A body that cannot be read is logged `Passkey login refused: the body cannot be read: …` (`:103`).
+## Sample
 
-## Sample (samples/passkey_login.rs)
-
-`SamplePasskeyLogin { db: DatabaseConnection }`: `get_passkey()` → `Entity::find_by_id().one()` (`:18-24`); `save_counter()` → `into_active_model()`, `counter` set, `update()` (`:26-32`); `refuse()` → `StatusCode::UNAUTHORIZED` (`:34-36`).
+No sample file: `refuse` is a function of the application, as in `tests/guard.rs:32-34` (`StatusCode::UNAUTHORIZED.into_response()`); the ceremonies are built on `samples/passkey_store.rs` (`tests/support/mod.rs:191-193`).
 
 ## Route
 
 ```rust
 Router::new()
     .route("/auth/passkeys/token", post(sign_in))
-    .route_layer(passkey_guard(Arc::new(login), challenges.clone()))
+    .route_layer(passkey_guard(ceremonies.clone(), refuse))
 
 async fn sign_in(Extension(passkey): Extension<Passkey>, body: String) -> … { … }
 ```
 
+Without the middleware, the sign-in handler reads `Json<LoginBody>` and calls `verify()` itself.
+
 ## Tests (tests/guard.rs, 7 tests)
 
-On a real `Router` (`tower::ServiceExt::oneshot`): the ES256 and RS256 reference logins reach the handler with the passkey of owner 42 and the body intact, counter saved at 2; `401` and counter unchanged for: a replayed challenge, a challenge never issued, an inactive passkey, an altered signature, a body without credential or not an object, an EdDSA passkey.
+On a real `Router` (`tower::ServiceExt::oneshot`): the ES256 and RS256 reference logins reach the handler with the passkey of owner 42 and the body intact, counter saved at 2; `401` for: a replayed challenge, a challenge never issued, an inactive passkey, an altered signature, a body without credential or not an object, an EdDSA passkey — the counter checked unchanged after the replayed challenge, the altered signature and the EdDSA passkey.

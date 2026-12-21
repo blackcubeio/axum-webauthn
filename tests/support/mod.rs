@@ -7,8 +7,8 @@
 pub mod passkey;
 #[path = "../../samples/passkey_device.rs"]
 pub mod passkey_device;
-#[path = "../../samples/passkey_login.rs"]
-pub mod passkey_login;
+#[path = "../../samples/passkey_store.rs"]
+pub mod passkey_store;
 #[path = "../../samples/redis_challenge_cache.rs"]
 pub mod redis_challenge_cache;
 
@@ -16,7 +16,10 @@ use std::sync::LazyLock;
 
 use axum::http::{HeaderMap, HeaderValue};
 use axum_webauthn::proto::{AuthenticationState, RegistrationState};
-use axum_webauthn::{ChallengePurpose, ChallengeState, PasskeyChallenges, PendingChallenge, Webauthn, WebauthnConfig};
+use axum_webauthn::{
+    ChallengePurpose, ChallengeState, OwnerId, PasskeyCeremonies, PasskeyChallenges, PendingChallenge, Webauthn,
+    WebauthnConfig,
+};
 use sea_orm::{
     ActiveModelBehavior, ActiveModelTrait, ActiveValue, ConnectionTrait, Database, DatabaseConnection, EntityTrait,
 };
@@ -25,6 +28,7 @@ use serde_json::Value;
 use tokio::sync::{Mutex, MutexGuard};
 
 use passkey::{ActiveModel as PasskeyActiveModel, Entity as PasskeyEntity, Model as Passkey};
+use passkey_store::SamplePasskeyStore;
 use redis_challenge_cache::RedisChallengeCache;
 
 /// The owner of the reference keys.
@@ -183,11 +187,36 @@ pub async fn passkey_challenges(challenge_ttl: u64) -> PasskeyChallenges<RedisCh
     )
 }
 
+/// The ceremonies of the routes: the sample store on this database, the challenges on the local Redis.
+pub async fn passkey_ceremonies(db: &DatabaseConnection) -> PasskeyCeremonies<SamplePasskeyStore, RedisChallengeCache> {
+    PasskeyCeremonies::new(SamplePasskeyStore { db: db.clone() }, passkey_challenges(120).await)
+}
+
+/// Keeps the enrolment challenge of a reference ceremony for this owner, with the user handle of its options, as
+/// `enrol_options` would have.
+pub async fn keep_enrol_challenge(ceremony: &ReferenceCeremony, owner_id: OwnerId) -> bool {
+    let challenge = ceremony.registration_challenge();
+    let user_handle = ceremony.registration.options["user"]["id"].as_str().map(str::to_string);
+    let pending_challenge = PendingChallenge::new(
+        Some(owner_id),
+        user_handle,
+        ChallengeState::Registration(registration_state(challenge)),
+    );
+
+    passkey_challenges(120)
+        .await
+        .store(challenge, ChallengePurpose::Enrol, &pending_challenge)
+        .await
+}
+
 /// Keeps the login challenge of a reference ceremony, as `request_options` would have.
 pub async fn keep_login_challenge(ceremony: &ReferenceCeremony) -> bool {
     let challenge = ceremony.authentication_challenge();
-    let pending_challenge =
-        PendingChallenge::new(None, ChallengeState::Authentication(authentication_state(challenge)));
+    let pending_challenge = PendingChallenge::new(
+        None,
+        None,
+        ChallengeState::Authentication(authentication_state(challenge)),
+    );
 
     passkey_challenges(120)
         .await

@@ -4,11 +4,11 @@
 mod support;
 
 use axum_webauthn::Passkey as _;
-use axum_webauthn::PasskeyLogin;
 use axum_webauthn::proto::PublicKeyCredential;
+use axum_webauthn::{OwnerId, PasskeyStore};
 use sea_orm::{ColumnTrait, EntityTrait, PaginatorTrait, QueryFilter};
 use support::passkey::{Column as PasskeyColumn, Entity as PasskeyEntity};
-use support::passkey_login::SamplePasskeyLogin;
+use support::passkey_store::SamplePasskeyStore;
 
 #[tokio::test]
 async fn stores_the_keys_of_the_reference_and_reads_them_back() {
@@ -23,6 +23,8 @@ async fn stores_the_keys_of_the_reference_and_reads_them_back() {
             .expect("the key is read back");
 
         assert_eq!(passkey.user_id, support::OWNER_ID);
+        assert_eq!(passkey.owner_id(), OwnerId::Number(support::OWNER_ID));
+        assert_eq!(passkey.name(), ceremony.algorithm);
         assert_eq!(passkey.credential_public_key, credential.public_key);
         assert_eq!(
             passkey.user_handle,
@@ -41,7 +43,7 @@ async fn stores_the_keys_of_the_reference_and_reads_them_back() {
 async fn logs_the_stored_keys_in_and_keeps_their_counter() {
     let (db, _lock) = support::database().await;
     let webauthn = support::webauthn();
-    let login = SamplePasskeyLogin { db: db.clone() };
+    let store = SamplePasskeyStore { db: db.clone() };
 
     for ceremony in support::verified_ceremonies() {
         let authentication = &ceremony.authentication;
@@ -65,7 +67,12 @@ async fn logs_the_stored_keys_in_and_keeps_their_counter() {
             .verify_authentication(&credential, &state, record, &support::headers())
             .expect("the stored key logs in");
 
-        assert!(login.save_counter(&passkey, result.counter()).await);
+        let saved = store
+            .save_counter(&passkey, result.counter())
+            .await
+            .expect("the counter is saved");
+
+        assert_eq!(saved.counter(), authentication.new_counter);
         assert_eq!(
             support::read_passkey(&db, passkey.id())
                 .await
@@ -92,8 +99,19 @@ async fn lists_the_passkeys_by_owner() {
         .count(&db)
         .await;
 
+    let store = SamplePasskeyStore { db };
+
     assert_eq!(owned.ok(), Some(3));
     assert_eq!(not_owned.ok(), Some(0));
+    assert_eq!(store.owner_passkeys(&OwnerId::Number(support::OWNER_ID)).await.len(), 3);
+    assert_eq!(
+        store
+            .owner_passkeys(&OwnerId::Number(support::OWNER_ID + 1))
+            .await
+            .len(),
+        0
+    );
+    assert_eq!(store.owner_passkeys(&OwnerId::from("42")).await.len(), 0);
 }
 
 #[tokio::test]
@@ -102,7 +120,7 @@ async fn answers_none_for_an_unknown_passkey() {
 
     assert!(support::read_passkey(&db, "unknown-credential").await.is_none());
     assert!(
-        SamplePasskeyLogin { db }
+        SamplePasskeyStore { db }
             .get_passkey("unknown-credential")
             .await
             .is_none()

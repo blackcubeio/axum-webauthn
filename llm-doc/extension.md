@@ -1,22 +1,25 @@
 # axum-webauthn — Extension
 
 The crate is built to be implemented, not configured: the application writes the traits that know its tables, its
-cache and its users; every step of the crate is a public function it can call on its own.
+cache and its users, and calls the ceremonies of the routes in its own handlers; every step of the crate is a public
+function it can call on its own.
 
 ## What the application implements
 
 | Trait | Must implement | Sample |
 |---|---|---|
 | `ChallengeCache` | `set`, `get`, `delete` | `samples/redis_challenge_cache.rs` (Redis) |
-| `Passkey` | `id`, `credential_public_key`, `counter`, `transports`, `is_active` (`transport_list` is given) | `samples/passkey.rs` (sea-orm `Model`) |
-| `PasskeyLogin` | `type Passkey`, `get_passkey`, `save_counter`, `refuse` | `samples/passkey_login.rs` |
+| `Passkey` | `id`, `owner_id`, `name`, `credential_public_key`, `counter`, `transports`, `is_active` (`transport_list` is given) | `samples/passkey.rs` (sea-orm `Model`) |
+| `PasskeyStore` | `type Passkey`, `get_passkey`, `owner_passkeys`, `create_passkey`, `save_counter`, `delete_passkey` | `samples/passkey_store.rs` |
 | `PasskeyDevices` | `save_devices` | `samples/passkey_device.rs` |
 
 ## What the application can replace
 
 | Piece | How |
 |---|---|
-| the middleware | `verify_passkey_login()` on a body read elsewhere, or the steps one by one: `PasskeyChallenges::take`, `Webauthn::create_credential_record`, `Webauthn::verify_authentication` |
+| the refusal of the middleware | the `fn() -> Response` given to `passkey_guard` |
+| the middleware | `PasskeyCeremonies::verify()` in the handler, on a `LoginBody` the application reads or builds |
+| a route | the steps one by one, from `ceremonies.challenges()`: `PasskeyChallenges::creation_options` / `request_options` / `take`, `Webauthn::verify_registration`, `Webauthn::create_credential_record`, `Webauthn::verify_authentication`, then the store |
 | the options | `Webauthn::creation_options` / `request_options` give the state; `PasskeyChallenges::store` keeps it under the key of the challenge |
 | the cache key | `PasskeyChallenges::cache_key` is public; another key means another `ChallengeCache` that rewrites it |
 | the engine | `Webauthn::core(headers)` gives the `WebauthnCore` of the request for a ceremony the crate does not cover |
@@ -42,4 +45,4 @@ Conventions of the existing code to copy: explicit comparisons (`== true`, `== f
 | encoding | base64url without padding, the browser API and the stored columns depend on it |
 | the challenge | drawn by `webauthn-rs-core`, verified from its state, taken once |
 | the algorithms | ES256 and RS256: `webauthn-rs-core` 0.6.3 does not verify EdDSA |
-| routes, tables created | none in the crate: the application's |
+| routes, handlers, tables created | none in the crate: the application's; the crate gives the code each handler calls |

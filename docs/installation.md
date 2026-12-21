@@ -14,19 +14,21 @@ Depends on `webauthn-rs-core` (the verification) and `axum` `0.8` (the middlewar
 
 ## The configuration
 
-`Webauthn` holds the configuration; `PasskeyChallenges` holds `Webauthn` and the cache. Both are built once and
-shared (`Arc`):
+`Webauthn` holds the configuration; `PasskeyChallenges` holds `Webauthn` and the cache; `PasskeyCeremonies` holds the
+challenges and the store of the application. They are built once, and the ceremonies are shared by the handlers
+(`Arc`):
 
 ```rust
 use std::sync::Arc;
-use axum_webauthn::{PasskeyChallenges, Webauthn, WebauthnConfig};
+use axum_webauthn::{PasskeyCeremonies, PasskeyChallenges, Webauthn, WebauthnConfig};
 
 let webauthn = Webauthn::new(WebauthnConfig {
     rp_id: Some("example.com".to_string()),
     origin: Some("https://example.com".to_string()),
     ..WebauthnConfig::default()
 });
-let challenges = Arc::new(PasskeyChallenges::new(RedisChallengeCache::connect("redis://127.0.0.1:6379").await?, webauthn));
+let challenges = PasskeyChallenges::new(RedisChallengeCache::connect("redis://127.0.0.1:6379").await?, webauthn);
+let ceremonies = Arc::new(PasskeyCeremonies::new(SamplePasskeyStore { db: db.clone() }, challenges));
 ```
 
 | Field | Default | Role |
@@ -56,7 +58,7 @@ The crate creates no table and declares no model. `samples/` holds what to copy:
 | `samples/passkeys.sql` | the migrations of the application | the owner column (`userId bigint` here), its foreign key towards the users table |
 | `samples/passkey-devices.sql` | the migrations of the application | nothing |
 | `samples/passkey.rs` | the entities of the application (sea-orm `2`) | the owner column, see [passkeys.md](passkeys.md) |
-| `samples/passkey_login.rs` | the application | how to refuse, see [guard.md](guard.md) |
+| `samples/passkey_store.rs` | the application | the owner column, see [ceremonies.md](ceremonies.md) |
 | `samples/passkey_device.rs` | the entities of the application | nothing, see [devices.md](devices.md) |
 | `samples/redis_challenge_cache.rs` | the application | another store if Redis is not there |
 
