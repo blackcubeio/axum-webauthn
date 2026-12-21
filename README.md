@@ -1,9 +1,10 @@
 # axum-webauthn
 
-Passkeys for axum: the options of the two WebAuthn ceremonies, their verification on `webauthn-rs-core`, single-use
-challenges kept in the cache of the application, a login middleware, and the catalogue of authenticator models. The
-application keeps its routes, its users, its tables and its session, through traits. The Rust port of
-`blackcube/webauthn`: the same JSON contract, the same tables, the same rows.
+Passkeys for axum: the code of the passkey routes (enrolment, list, removal, login) on `webauthn-rs-core`,
+single-use challenges kept in the cache of the application, a login middleware, and the catalogue of authenticator
+models. The application gives its passkey model and its store, calls the method of each route in its own handlers, and
+keeps its users, its tables and its session, through traits. The Rust port of `blackcube/webauthn`: the same JSON
+contract, the same tables, the same rows.
 
 Documentation: [docs/](https://github.com/blackcubeio/axum-webauthn/blob/main/docs/index.md) for developers,
 [llm-doc/](https://github.com/blackcubeio/axum-webauthn/blob/main/llm-doc/index.md) for LLMs — both shipped in the
@@ -20,20 +21,32 @@ It works with `axum` `0.8`. The feature `command` adds the command line `webauth
 
 ## Usage
 
-The application implements three traits — the samples do it with sea-orm and Redis: copy them
-(`samples/passkey.rs`, `samples/passkey_login.rs`, `samples/passkey_device.rs`, `samples/redis_challenge_cache.rs`)
-with the tables (`samples/passkeys.sql`, `samples/passkey-devices.sql`). Then:
+The application implements four traits (`Passkey`, `PasskeyStore`, `ChallengeCache`, `PasskeyDevices`) — the samples
+do it with sea-orm and Redis: copy them (`samples/passkey.rs`, `samples/passkey_store.rs`, `samples/passkey_device.rs`,
+`samples/redis_challenge_cache.rs`) with the tables (`samples/passkeys.sql`, `samples/passkey-devices.sql`). The
+ceremonies (`PasskeyCeremonies`) are built once, on the store and the challenges, and shared by the handlers (`Arc`).
+Then each handler calls the method of its route:
 
 ```rust
-// the browser asks for a login: options in JSON, the challenge drawn with them and kept in the cache
-let request_options = challenges.request_options(&headers).await;
+let creation_options = ceremonies.enrol_options(user_id, &user_handle, &user_name, &user_display_name, &headers).await;
+let passkey = ceremonies.enrol(user_id, &enrolment_body, &headers).await;   // None when refused
+let passkeys = ceremonies.passkeys(user_id).await;
+let removed = ceremonies.remove(user_id, &id).await;
+let request_options = ceremonies.login_options(&headers).await;
+let passkey = ceremonies.verify(&login_body, &headers).await;               // None when refused
 ```
+
+The login can also be verified by the middleware, on the route that signs in:
 
 ```rust
 // the browser posts {challenge, credential}: the middleware verifies it, the handler of the application signs in
 let router = Router::new()
     .route("/auth/passkeys/token", post(sign_in))
-    .route_layer(passkey_guard(login, challenges));
+    .route_layer(passkey_guard(ceremonies.clone(), refuse));
+
+fn refuse() -> Response {
+    StatusCode::UNAUTHORIZED.into_response()
+}
 
 async fn sign_in(Extension(passkey): Extension<Passkey>) -> Json<Session> {
     let user_id = passkey.user_id;   // the verified passkey, its counter saved
@@ -43,9 +56,9 @@ async fn sign_in(Extension(passkey): Extension<Passkey>) -> Json<Session> {
 
 | Topic | | |
 |---|---|---|
-| Ceremonies | `Webauthn`, `WebauthnConfig`, `PasskeyChallenges`, `ChallengeCache`: enrolment and login, step by step | [docs/ceremonies.md](docs/ceremonies.md) |
+| Ceremonies | `PasskeyCeremonies` and `PasskeyStore`, the routes; `Webauthn`, `WebauthnConfig`, `PasskeyChallenges`, `ChallengeCache` beneath | [docs/ceremonies.md](docs/ceremonies.md) |
 | Passkeys | the trait `Passkey`, the sample table and model | [docs/passkeys.md](docs/passkeys.md) |
-| Login middleware | `passkey_guard`, `PasskeyLogin`: what it verifies, what the application writes | [docs/guard.md](docs/guard.md) |
+| Login middleware | `passkey_guard`: the login on the route that signs in, what the application writes | [docs/guard.md](docs/guard.md) |
 | Devices | `webauthn:refreshDevices <path>`, `PasskeyDevicesRefresh`, `PasskeyDevices`, the AAGUID registry | [docs/devices.md](docs/devices.md) |
 
 ES256 and RS256 only: `webauthn-rs-core` does not verify EdDSA, which the other ports also offer.

@@ -1,12 +1,15 @@
 # Passkeys
 
-The passkeys are the application's: its table, its model, its owner column. The crate reads them through one trait.
+The passkeys are the application's: its table, its model, its owner column. The crate reads them through one trait,
+`Passkey`, and finds, lists, writes and removes them through the store of the application, `PasskeyStore`.
 
 ## The trait
 
 ```rust
 pub trait Passkey: Clone + Send + Sync + 'static {
     fn id(&self) -> &str;                     // the credential identifier, base64url
+    fn owner_id(&self) -> OwnerId;            // read from the owner column of the application
+    fn name(&self) -> &str;                   // the name the user gave the key
     fn credential_public_key(&self) -> &str;  // the COSE key, base64url
     fn counter(&self) -> u32;
     fn transports(&self) -> &str;             // joined by ','
@@ -15,8 +18,9 @@ pub trait Passkey: Clone + Send + Sync + 'static {
 }
 ```
 
-The owner and the other columns are not in the trait: the crate never reads them. The handler of the application
-reads them on its own model.
+`owner_id()` is what a removal compares with the signed-in user. The other columns are not in the trait: the
+ceremonies never read them, the store of the application writes them (`PasskeyStore::create_passkey`, see
+[ceremonies.md](ceremonies.md)).
 
 ## The sample table
 
@@ -43,18 +47,26 @@ users table.
 ## The sample model
 
 `samples/passkey.rs`: a sea-orm `2` entity (`#[sea_orm::model]`, `rename_all = "camelCase"`), `type` mapped on
-`credential_type`, the dates set in `before_save` (both on insert, `dateUpdate` on update), and `Passkey` implemented on
-its `Model`. `bit(1)` is read and written as `bool`.
+`credential_type`, the dates set in `before_save` in UTC (both on insert, `dateUpdate` on update), and `Passkey`
+implemented on its `Model`, the owner as `OwnerId::Number(user_id)`. `bit(1)` is read and written as `bool`.
 
-Listing and removing are the application's queries:
+`samples/passkey_store.rs`: `SamplePasskeyStore { db }`, the `PasskeyStore` of the sample model — `get_passkey()` by
+primary key, `owner_passkeys()` by `userId`, `create_passkey()` inserts the row (`active` true), `save_counter()`
+updates the counter, `delete_passkey()` deletes the row. The owner is a number there: an owner given as a text owns
+none of its passkeys.
+
+## Reading and removing
+
+The ceremonies list and remove by owner (`passkeys()`, `remove()`, see [ceremonies.md](ceremonies.md)). The model
+answers the same queries:
 
 ```rust
 let passkeys = PasskeyEntity::find().filter(PasskeyColumn::UserId.eq(user_id)).all(&db).await?;
-
-// remove: only a passkey of the signed-in user, its id is not a secret
-if let Some(passkey) = PasskeyEntity::find_by_id(id).one(&db).await?.filter(|passkey| passkey.user_id == user_id) {
-    passkey.delete(&db).await?;
-}
+let passkey = PasskeyEntity::find_by_id(credential_id).one(&db).await?;   // None when unknown
 ```
 
-Setting `active` to `false` refuses the login of a passkey and keeps its row; deleting it does too.
+`remove()` checks the owner before deleting, the id of a passkey is not a secret, and compares the `OwnerId` as it is:
+give the owner with the type of the model, the sample answers `OwnerId::Number` where a JWT claim is often a text.
+
+Setting `active` to `false` refuses the login of a passkey and keeps its row; deleting it does too. Removed from the
+table, the key stays in the authenticator, but it signs nothing in any more.
